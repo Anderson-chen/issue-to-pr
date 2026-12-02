@@ -42,12 +42,14 @@ plugin 的 agent、skill 是 session 開始時載入的，更新之後要開新�
 | 第 3 級的路徑 | 改到哪些路徑要執行 `/security-review` | `review-levels` |
 | 照改到的地方驗證 | 改到什麼要執行哪些測試，開 PR 前執行 | `open-pr`、`commit`、`vote` |
 | 測試種類 | PR 描述列測試檔時用的分類，或寫在哪份文件 | `open-pr` |
-| 看板 | `gh issue create --project` 用的看板名稱 | `issue` |
+| 看板 | `gh issue create --project` 用的看板名稱 | `issue`、`setup` |
 | label | 有哪些 label、每一種貼幾個、怎麼選 | `issue` |
 | 拆 issue 的門檻 | 驗收條件超過幾條、改到哪塊的 label 超過幾個，就拆成 sub-issue | `issue` |
 | 文件和圖片的位置 | ADR 放哪裡，文件要引用的圖放哪裡 | `comments`、`open-pr` |
 
 專案自己的規則（例如要先問使用者才能執行的指令）照樣放在 `.claude/rules/`，每個 session 自動載入。
+
+寫好 `.claude/project.md` 之後，在專案裡執行 `/issue-to-pr:setup`，把 issue 模板、PR 模板寫進專案的 `.github/`：GitHub 網頁開 issue、開 PR 時只讀專案自己的 `.github/`，讀不到 plugin 裡的檔案。模板原始的那份在 `skills/setup/templates/`，改模板時改這裡，再到各專案執行一次 `/issue-to-pr:setup` 同步。
 
 ## 工作流程
 
@@ -93,7 +95,7 @@ flowchart TD
 
 括號裡是 `agents/` 的 subagent 名稱，呼叫時要加上 plugin 的前綴，例如 `issue-to-pr:pr-author`。「預先載入」指定義檔的 `skills:`。
 
-`issue`、`branch`、`open-pr` 設了 `disable-model-invocation: true`，只有使用者打指令才會執行。設了這個的 skill，定義檔的 `skills:` 也預先載入不了，所以 agent 要用的內容放在沒設的 skill：`commit`、`review-levels`、`vote`、`writing`、`comments`。
+`issue`、`branch`、`open-pr`、`setup` 設了 `disable-model-invocation: true`，只有使用者打指令才會執行。設了這個的 skill，定義檔的 `skills:` 也預先載入不了，所以 agent 要用的內容放在沒設的 skill：`commit`、`review-levels`、`vote`、`writing`、`comments`。
 
 ## 規則為什麼是 skill
 
