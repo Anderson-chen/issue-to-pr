@@ -57,9 +57,9 @@ flowchart TD
 
     subgraph loop["3. open-pr"]
         author["3-1 修改者 pr-author<br/>修改、commit"]
-        reviewer{"3-2 審核者 pr-reviewer<br/>有列問題？"}
-        copy{"3-3 文案審查員 copy-reviewer<br/>有列句子？"}
-        fixcopy["3-1 修改者改句子"]
+        reviewer{"3-2 審核者 pr-reviewer<br/>有要退回的問題？"}
+        copy{"3-3 文案審查員 copy-reviewer<br/>審核者或文案審查員<br/>有列不影響行為的問題、句子？"}
+        fixcopy["3-1 修改者只改這些"]
         vote{"3-4 三個投票者<br/>兩票通過？"}
 
         author --> reviewer
@@ -82,8 +82,8 @@ flowchart TD
 | 2 | 主 session | 開分支；分支已經建好（例如桌面 app 開 session 時建的）也要看名稱合不合規則 | `branch` |
 | 3 | 主 session | 依序呼叫下面的 3-1 到 3-4，兩票通過後執行測試、開或改 PR | `open-pr` |
 | 3-1 | 修改者（`pr-author`） | 修改、commit | `commit`、`review-levels`、`writing`、`comments`（預先載入） |
-| 3-2 | 審核者（`pr-reviewer`） | 審核：列出問題；有列就回到 3-1 | `review-levels`、`writing`、`comments`（預先載入） |
-| 3-3 | 文案審查員（`copy-reviewer`） | 審核者沒列問題之後審一次改到的中文；有列句子，修改者改完直接到 3-4，不再審核 | `writing`（預先載入） |
+| 3-2 | 審核者（`pr-reviewer`） | 審核：問題分成「要退回的問題」「不影響行為的問題」兩張表；前一張有列就回到 3-1 | `review-levels`、`writing`、`comments`（預先載入） |
+| 3-3 | 文案審查員（`copy-reviewer`） | 「要退回的問題」沒列之後審一次改到的中文；審核者的「不影響行為的問題」或文案審查員的句子有列，修改者改完直接到 3-4，不再審核 | `writing`（預先載入） |
 | 3-4 | 三個投票者（`pr-voter-fable`、`pr-voter-opus`、`pr-voter-sonnet`） | 投票：各投一票；兩票通過才執行測試、開 PR，沒過就回到 3-1 | `vote`（預先載入） |
 
 括號裡是 `agents/` 的 subagent 名稱，呼叫時要加上 plugin 的前綴，例如 `issue-to-pr:pr-author`。「預先載入」指定義檔的 `skills:`。
