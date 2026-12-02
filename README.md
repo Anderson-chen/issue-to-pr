@@ -28,6 +28,8 @@
 
 plugin 的 agent、skill 是 session 開始時載入的，更新之後要開新的 session。
 
+改了 plugin 的內容，要一起調高 `.claude-plugin/plugin.json` 的 `version`：`claude plugin update` 看版本號判斷要不要更新，版本號沒變的話，已經安裝的電腦拿不到新的內容。
+
 ## 專案要準備的設定
 
 專案專屬的值寫在專案的 `.claude/project.md`，skill 和 agent 執行時讀它。每一段的標題要跟下表一樣，skill 用標題找內容：
