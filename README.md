@@ -47,6 +47,34 @@ plugin 的 agent、skill 是 session 開始時載入的，更新之後要開新�
 
 使用者打 `/issue`（從開 issue 開始）或 `/open-pr`（issue 和分支已經有了）時，照下表的順序做，每一步執行那一列的 skill。主 session 指使用者正在對話的那個 session。
 
+```mermaid
+flowchart TD
+    start(["使用者打 /issue"]) --> issue["1. 開 issue、改 issue<br/>issue"]
+    issue --> branch["2. 開分支、檢查名稱<br/>branch"]
+    branch --> author
+    openpr(["使用者打 /open-pr"]) --> author
+
+    subgraph loop["3. open-pr"]
+        author["3-1 修改者 pr-author<br/>修改、commit"]
+        reviewer{"3-2 審核者 pr-reviewer<br/>有列問題？"}
+        copy{"3-3 文案審查員 copy-reviewer<br/>有列句子？"}
+        fixcopy["3-1 修改者改句子"]
+        vote{"3-4 三個投票者<br/>兩票通過？"}
+
+        author --> reviewer
+        reviewer -. 有 .-> author
+        reviewer -- 沒有 --> copy
+        copy -- 有 --> fixcopy
+        fixcopy -- 不再審核 --> vote
+        copy -- 沒有 --> vote
+        vote -. 沒過 .-> author
+    end
+
+    vote -- 通過 --> pr(["執行測試、開或改 PR"])
+```
+
+虛線是往回走的循環。下表列出每一步執行的 skill：
+
 | 步驟 | 誰執行 | 做什麼 | 執行的 skill |
 |---|---|---|---|
 | 1 | 主 session | 開 issue、改 issue：先進 plan mode 問清楚，分支名稱要用到 issue 編號 | `issue` |
@@ -70,4 +98,4 @@ plugin 的 agent、skill 是 session 開始時載入的，更新之後要開新�
 
 ## 新增一步
 
-skill 放進 `skills/<名稱>/SKILL.md`，最後一段寫下一步執行哪個 skill，並在「工作流程」的表加一行。agent 要預先載入的 skill 不設 `disable-model-invocation`。專案專屬的值不寫進 skill，寫進專案的 `.claude/project.md`，並在「專案要準備的設定」加一行。
+skill 放進 `skills/<名稱>/SKILL.md`，最後一段寫下一步執行哪個 skill，並在「工作流程」的流程圖和表加上這一步。agent 要預先載入的 skill 不設 `disable-model-invocation`。專案專屬的值不寫進 skill，寫進專案的 `.claude/project.md`，並在「專案要準備的設定」加一行。
