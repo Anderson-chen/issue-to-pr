@@ -1,0 +1,14 @@
+{
+  "name": "issue-to-pr",
+  "description": "Anderson-chen 的 Claude Code 工作流程 plugin",
+  "owner": {
+    "name": "Anderson-chen"
+  },
+  "plugins": [
+    {
+      "name": "issue-to-pr",
+      "source": "./",
+      "description": "一張 issue 從開 issue 到開 PR 的工作流程：修改者、審核者、文案審查員、三個不同模型的投票者，以及寫作、註解規則。"
+    }
+  ]
+}
