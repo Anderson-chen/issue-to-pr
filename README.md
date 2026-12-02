@@ -29,7 +29,7 @@
 
 plugin 的 agent、skill 是 session 開始時載入的，更新之後要開新的 session。
 
-`.claude-plugin/plugin.json` 不寫 `version`：從 git 安裝的 plugin 沒寫 `version` 時，每個 commit 都算新版本。寫了 `version` 的話，`claude plugin update` 看版本號判斷要不要更新，忘了調高，已經安裝的電腦就拿不到新的內容。
+改了 README 以外的檔案（agent、skill、manifest），合併前要調高 `.claude-plugin/plugin.json` 的 `version`：`claude plugin update` 和自動更新都看版本號判斷要不要更新，版本號沒變的話，已經安裝的電腦拿不到新的內容。版本號照 [Semantic Versioning](https://semver.org/)：只修正寫法用 patch，加了規則或步驟用 minor，改了 `.claude/project.md` 要寫的段落或 agent 的名稱用 major。
 
 要啟動時自動更新，在 `extraKnownMarketplaces` 的這個 marketplace 加上 `"autoUpdate": true`：第三方 marketplace 預設不自動更新。
 

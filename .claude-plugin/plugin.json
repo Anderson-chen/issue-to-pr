@@ -1,5 +1,6 @@
 {
   "name": "issue-to-pr",
+  "version": "0.2.0",
   "description": "一張 issue 從開 issue 到開 PR 的工作流程：修改者、審核者、文案審查員、三個不同模型的投票者，以及寫作、註解規則。",
   "author": {
     "name": "Anderson-chen"
