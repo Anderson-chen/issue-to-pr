@@ -16,4 +16,4 @@ disable-model-invocation: true
 
 ## 下一步
 
-分支開好之後，執行 `open-pr` skill：呼叫修改者改、commit，再審核、投票、執行測試、開 PR。
+分支開好之後，執行 `open-pr` skill：呼叫修改者改、commit，再文案審查、審核、執行測試、開 PR。

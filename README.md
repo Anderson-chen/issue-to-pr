@@ -1,6 +1,6 @@
 # issue-to-pr
 
-一張 issue 從開 issue 到開 PR 的 Claude Code 工作流程，以 plugin 的形式發佈。改動由修改者、審核者、文案審查員、三個不同模型的投票者分工，兩票通過才開 PR。寫作和註解的規則也放在這裡。
+一張 issue 從開 issue 到開 PR 的 Claude Code 工作流程，以 plugin 的形式發佈。改動由修改者、文案審查員、審核者分工，審核者看的就是開 PR 的那一版。寫作和註解的規則也放在這裡。
 
 ## 安裝
 
@@ -40,7 +40,7 @@ plugin 的 agent、skill 是 session 開始時載入的，更新之後要開新�
 | 段落標題 | 寫什麼 | 誰讀 |
 |---|---|---|
 | 第 3 級的路徑 | 改到哪些路徑要執行 `/security-review` | `review-levels` |
-| 照改到的地方驗證 | 改到什麼要執行哪些測試，開 PR 前執行 | `open-pr`、`commit`、`vote` |
+| 照改到的地方驗證 | 改到什麼要執行哪些測試，開 PR 前執行 | `open-pr`、`commit` |
 | 測試種類 | PR 描述列測試檔時用的分類，或寫在哪份文件 | `open-pr` |
 | 看板 | `gh issue create --project` 用的看板名稱 | `issue`、`setup` |
 | label | 有哪些 label、每一種貼幾個、怎麼選 | `issue` |
@@ -63,22 +63,23 @@ flowchart TD
     openpr(["使用者打 /open-pr"]) --> author
 
     subgraph loop["3. open-pr"]
-        author["3-1 修改者 pr-author<br/>修改、commit"]
-        reviewer{"3-2 審核者 pr-reviewer<br/>有要退回的問題？"}
-        copy{"3-3 文案審查員 copy-reviewer<br/>審核者或文案審查員<br/>有列不影響行為的問題、句子？"}
-        fixcopy["3-1 修改者只改這些"]
-        vote{"3-4 三個投票者<br/>兩票通過？"}
+        author["3-1 修改者 pr-author<br/>修改、/simplify、commit"]
+        copy{"3-2 文案審查員 copy-reviewer<br/>第一輪、改到中文才做<br/>有列句子？"}
+        fixcopy["3-1 修改者只改這些句子"]
+        reviewer{"3-3 審核者 pr-reviewer<br/>有要退回的問題？"}
+        test{"執行測試<br/>通過？"}
 
-        author --> reviewer
-        reviewer -. 有 .-> author
-        reviewer -- 沒有 --> copy
+        author -- 第一輪 --> copy
         copy -- 有 --> fixcopy
-        fixcopy -- 不再審核 --> vote
-        copy -- 沒有 --> vote
-        vote -. 沒過 .-> author
+        fixcopy --> reviewer
+        copy -- 沒有 --> reviewer
+        author -- 第二輪起 --> reviewer
+        reviewer -. 有 .-> author
+        reviewer -- 沒有 --> test
+        test -. 沒過 .-> author
     end
 
-    vote -- 通過 --> pr(["執行測試、開或改 PR"])
+    test -- 通過 --> pr(["開或改 PR"])
 ```
 
 虛線是往回走的循環。下表列出每一步執行的 skill：
@@ -87,15 +88,14 @@ flowchart TD
 |---|---|---|---|
 | 1 | 主 session | 開 issue、改 issue：先進 plan mode 問清楚，分支名稱要用到 issue 編號 | `issue` |
 | 2 | 主 session | 開分支；分支已經建好（例如桌面 app 開 session 時建的）也要看名稱合不合規則 | `branch` |
-| 3 | 主 session | 依序呼叫下面的 3-1 到 3-4，兩票通過後執行測試、開或改 PR | `open-pr` |
-| 3-1 | 修改者（`pr-author`） | 修改、commit | `commit`、`review-levels`、`writing`、`comments`（預先載入） |
-| 3-2 | 審核者（`pr-reviewer`） | 審核：問題分成「要退回的問題」「不影響行為的問題」兩張表；前一張有列就回到 3-1 | `review-levels`、`writing`、`comments`（預先載入） |
-| 3-3 | 文案審查員（`copy-reviewer`） | 「要退回的問題」沒列之後審一次改到的中文；審核者的「不影響行為的問題」或文案審查員的句子有列，修改者改完直接到 3-4，不再審核 | `writing`（預先載入） |
-| 3-4 | 三個投票者（`pr-voter-fable`、`pr-voter-opus`、`pr-voter-sonnet`） | 投票：各投一票；兩票通過才執行測試、開 PR，沒過就回到 3-1 | `vote`（預先載入） |
+| 3 | 主 session | 依序呼叫下面的 3-1 到 3-3，審核沒有要退回的問題之後執行測試、開或改 PR | `open-pr` |
+| 3-1 | 修改者（`pr-author`） | 修改、執行 `/simplify`、commit | `commit`、`review-levels`、`writing`、`comments`（預先載入） |
+| 3-2 | 文案審查員（`copy-reviewer`） | 第一輪審一次改到的中文；有列句子，修改者改完再到 3-3 | `writing`（預先載入） |
+| 3-3 | 審核者（`pr-reviewer`） | 審核：問題分成「要退回的問題」「不影響行為的問題」兩張表；前一張有列就回到 3-1，只有後一張有列就不再改，列在 PR 描述 | `review-levels`、`writing`、`comments`（預先載入） |
 
 括號裡是 `agents/` 的 subagent 名稱，呼叫時要加上 plugin 的前綴，例如 `issue-to-pr:pr-author`。「預先載入」指定義檔的 `skills:`。
 
-`issue`、`branch`、`open-pr`、`setup` 設了 `disable-model-invocation: true`，只有使用者打指令才會執行。設了這個的 skill，定義檔的 `skills:` 也預先載入不了，所以 agent 要用的內容放在沒設的 skill：`commit`、`review-levels`、`vote`、`writing`、`comments`。
+`issue`、`branch`、`open-pr`、`setup` 設了 `disable-model-invocation: true`，只有使用者打指令才會執行。設了這個的 skill，定義檔的 `skills:` 也預先載入不了，所以 agent 要用的內容放在沒設的 skill：`commit`、`review-levels`、`writing`、`comments`。
 
 ## 規則為什麼是 skill
 
