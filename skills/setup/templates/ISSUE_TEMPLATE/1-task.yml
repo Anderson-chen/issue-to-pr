@@ -1,0 +1,45 @@
+# 一般的 issue：新功能、改進、文件、流程。檔名的數字決定在選單裡的順序。
+# 欄位：目標、現況、做法、驗收條件。
+# 表單上看得到的文字（欄位名稱、說明）和填的內容都用中文；欄位名稱就是 issue 內文的 `### 標題`。
+# 驗收條件寫成 checkbox，做完一條勾一條。
+name: Task
+description: 新功能、改進、文件、流程
+# 開完直接加進看板（開的人要對看板有寫入權限，沒有的話不會加、也不會報錯）
+projects: ["{{看板}}"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        **標題：** 寫做完之後變成怎樣，例如 `多個副本時限流上限不會倍增`。
+        不加 `feat:` 這類前綴：類型等開 PR 時再決定，PR 標題從這個標題改寫。
+
+        **Label：** 照 repo 的 `.claude/project.md`「label」一段選。
+
+        **用字：** 寫給沒讀過這段程式碼的人看，每個欄位用條列，一點講一件事（照 issue-to-pr plugin 的 writing skill）。
+  - type: textarea
+    id: goal
+    attributes:
+      label: 目標
+      description: 做完之後誰可以做什麼，或少了什麼麻煩。
+    validations:
+      required: true
+  - type: textarea
+    id: context
+    attributes:
+      label: 現況
+      description: 現在怎樣、缺什麼；連到相關的檔案或 issue。
+  - type: textarea
+    id: solution
+    attributes:
+      label: 做法
+      description: 打算怎麼做、為什麼選這個做法、刻意不做什麼。還不知道可以先空著。
+  - type: textarea
+    id: acceptance
+    attributes:
+      label: 驗收條件
+      description: 怎麼證明做完了。一條一個 checkbox，每條都能判斷過或沒過；每道檢查各寫一條反例（該擋的有擋到、正常的沒被擋）。做完一條勾一條。
+      placeholder: |
+        - [ ] 預期的行為會發生
+        - [ ] 反例：該擋的有擋到，正常的照常通過
+    validations:
+      required: true
