@@ -39,6 +39,7 @@ plugin 的 agent、skill 是 session 開始時載入的，更新之後要開新�
 | 測試種類 | PR 描述列測試檔時用的分類，或寫在哪份文件 | `open-pr` |
 | 看板 | `gh issue create --project` 用的看板名稱 | `issue` |
 | label | 有哪些 label、每一種貼幾個、怎麼選 | `issue` |
+| 拆 issue 的門檻 | 驗收條件超過幾條、改到哪塊的 label 超過幾個，就拆成 sub-issue | `issue` |
 | 文件和圖片的位置 | ADR 放哪裡，文件要引用的圖放哪裡 | `comments`、`open-pr` |
 
 專案自己的規則（例如要先問使用者才能執行的指令）照樣放在 `.claude/rules/`，每個 session 自動載入。

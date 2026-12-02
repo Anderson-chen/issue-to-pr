@@ -1,6 +1,6 @@
 ---
 name: issue
-description: 開 issue、改現有的 issue 時使用（由主 session 執行，是工作流程的第一步）。先進 plan mode 問清楚，使用者核准 issue 草稿後才執行 `gh issue create`。內容是 issue 的標題、欄位、驗收條件、label 怎麼寫，以及 issue 和 PR 各寫什麼。
+description: 開 issue、改現有的 issue 時使用（由主 session 執行，是工作流程的第一步）。先進 plan mode 問清楚，使用者核准 issue 草稿後才執行 `gh issue create`。內容是 issue 的標題、欄位、驗收條件、label 怎麼寫，issue 和 PR 各寫什麼，以及太大的 issue 怎麼拆成 sub-issue。
 disable-model-invocation: true
 ---
 
@@ -14,7 +14,9 @@ disable-model-invocation: true
 2. 用 `AskUserQuestion` 問使用者，問到這兩件事都做到才停。讀程式碼、文件查得到的不問。
    - 模板的每個欄位都寫得出來，不用猜。
    - 每條驗收條件都能判斷過或沒過，反例也問到。
-3. 照下面的寫法寫好 issue 草稿，當成 plan 交給 `ExitPlanMode`。使用者核准後才執行 `gh issue create`（改現有的 issue 用 `gh issue edit`）。使用者在對話裡另外交代的事，也寫進 issue。
+3. 照下面的寫法寫好 issue 草稿。使用者在對話裡另外交代的事，也寫進 issue。
+4. 判斷大小：數草稿的驗收條件條數、改到哪塊的 label 個數，跟專案 `.claude/project.md` 的「拆 issue 的門檻」比，任一個超過就照「拆成 sub-issue」拆。project.md 沒有這一段就不判斷；改現有的 issue 也不判斷，已經開好的不回頭拆。
+5. 把草稿（要拆的話是拆法清單）當成 plan 交給 `ExitPlanMode`。使用者核准後才執行 `gh issue create`（改現有的 issue 用 `gh issue edit`）。
 
 ## 寫法
 
@@ -42,6 +44,34 @@ disable-model-invocation: true
     - CLI（Bash）：`gh api -X POST repos/{owner}/{repo}/issues/<被卡住的編號>/dependencies/blocked_by -F issue_id=$(gh api repos/{owner}/{repo}/issues/<卡住它的編號> -q .id)`（`issue_id` 要的是內部 id，不是編號）。
   - 欄位以外的小段落（參考資料、刻意不做…）用 `####` 放在最接近的欄位底下，不另外開 `###`，欄位才對得上模板。
 - label：開的時候就貼好，看板和 issue 列表才篩得出來。有哪些 label、每一種貼幾個、怎麼選，照專案 `.claude/project.md` 的「label」。
+
+## 拆成 sub-issue
+
+一張 issue 太大，修改者一個 session 做不完，審核也要好幾輪。拆成幾張，每張小到一個 session 做得完，各自走 `open-pr`、各自開 PR。
+
+### 怎麼拆
+
+- 縱向切：每張都是貫穿各層的一小段（資料庫、API、畫面、測試），做完就能單獨驗證。不切成「後端一張、前端一張」。
+- 重構先做：要先整理的程式碼拆成第一張，其他張 blocked by 它。
+- 大範圍的機械改動（例如改欄位名稱，一改就有很多地方壞掉）用 expand–contract：先加新的寫法，分批改用到的地方，最後刪掉舊的，每一步各一張。
+- 每張 sub-issue 各自有驗收條件，照「寫法」寫；原本的驗收條件分到各張，不重複也不漏掉。
+
+### plan 裡寫什麼
+
+拆完先不開 issue，把拆法清單寫進 plan 交給 `ExitPlanMode`，使用者核准後才開。清單：
+
+- 父 issue：標題，以及整體的目標和拆法。
+- 每張 sub-issue 一列：標題、blocked by 哪幾張、做完能驗證什麼、分到的驗收條件條數。
+- 每張 sub-issue 的完整草稿放在清單後面。
+
+### 怎麼開
+
+1. 先開父 issue，內文寫整體的目標和拆法，驗收條件寫「各張 sub-issue 都關閉」。
+2. 依序開每張 sub-issue，用 GitHub 的 sub-issue 關係掛在父 issue 底下：
+   - 網頁：父 issue 的 `Create sub-issue` 或 `Add existing issue`。
+   - CLI（Bash）：`gh api -X POST repos/{owner}/{repo}/issues/<父 issue 編號>/sub_issues -F sub_issue_id=$(gh api repos/{owner}/{repo}/issues/<sub-issue 編號> -q .id)`（跟 blocked by 一樣要內部 id）。
+3. 有先後關係的照「寫法」設 blocked by。
+4. label 照「寫法」，每張各自判斷改到哪塊；放在哪、優先度跟父 issue 一樣。
 
 ## 下一步
 
